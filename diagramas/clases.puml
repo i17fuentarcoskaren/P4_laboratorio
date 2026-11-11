@@ -1,0 +1,156 @@
+@startuml clases
+skinparam classAttributeIconSize 0
+skinparam dpi 150
+skinparam shadowing false
+skinparam class {
+  BackgroundColor #FDFDFD
+  BorderColor #2F4F6F
+  ArrowColor #2F4F6F
+}
+hide empty members
+title Laboratorio de análisis clínicos — diagrama de clases (esqueleto: INCOMPLETO, debes actualizarlo)
+
+package modelo {
+  abstract class Tarifable <<ABC>> {
+    {static} MONEDA : str
+    {static} IVA : float
+    + cotizar(dias:int) : float
+    + cotizar_con_iva(dias:int) : float
+    # {abstract} _calcular(dias:int) : float
+    {static} + redondear(v:float) : float
+    {classifier} + moneda() : str
+  }
+  class Clave {
+    {static} - _contadores : dict
+    {static} - _candado : Lock
+    {static} + es_valida(t:str) : bool
+    {classifier} + siguiente(prefijo:str) : str
+    {classifier} + registrar(clave:str)
+  }
+  abstract class Estudio {
+    - __clave : str
+    # _nombre : str
+    # _precio_base : float
+    + tipo : str <<property>>
+    + {abstract} factor() : float
+    + {abstract} valor_atributo() : int
+    + recargo() : float
+    + copiar() : Estudio
+    {static} + crear(prefijo, nombre, precio, valor, clave) : Estudio
+  }
+  class Capacidad {
+    + recargo() : float
+    + etiquetas() : list[str]
+  }
+  class Urgente {
+    {static} RECARGO : float = ?
+  }
+  class Domiciliario {
+    {static} RECARGO : float = ?
+  }
+  class Hematologia <<HEM>> {
+    # _parametros : int  (5..40)
+    {static} ESCALA : int = ?
+    + factor() : float
+  }
+  class Quimica <<QUI>> {
+    # _analitos : int  (1..30)
+    {static} ESCALA : int = ?
+    + factor() : float
+  }
+  class Imagen <<IMG>> {
+    # _cortes : int  (1..200)
+    {static} ESCALA : int = ?
+    + factor() : float
+    + recargo() : float  ' colisión
+  }
+
+  abstract class Nivel <<Singleton>> {
+    {static} - _instancia : Nivel
+    + __new__(cls) : Nivel
+    + {abstract} descuento() : float
+    {static} + desde_nombre(n:str) : Nivel
+  }
+  class Basico
+  class Plata
+  class Oro
+  class Paciente <<PAC>> {
+    - __clave : str
+    # _nombre, _correo
+    {classifier} + desde_texto(t:str) : Paciente
+    + descuento() : float
+  }
+  class Orden <<ORD>> {
+    {static} TRANSICIONES : dict
+    - __estado : str
+    - __lineas : list[Linea]
+    # _candado : Lock
+    + alertada : bool
+    + agregar(estudio, dias) : Linea
+    + cambiar_estado(nuevo:str)
+    + subtotal() / descuento() / total()
+    + __getstate__() / __setstate__()
+  }
+  class "Orden.Linea" as Linea {
+    - __contenedora : Orden
+    - __estudio : Estudio
+    - __dias : int
+    + importe() : float
+  }
+  class CarteraEstudios {
+    - __estudios : dict[str, Estudio]
+    + agregar(*estudios) : int
+    + buscar(**criterios) : list
+    + ordenados(por, descendente) : list
+    + resumen_por_tipo() : dict
+  }
+}
+package funcional {
+  class Regla {
+    + __call__(estudio) : bool
+    + y(o) / o(o) / negar() : Regla
+  }
+}
+package concurrencia {
+  abstract class TareaPeriodica {
+    - _alto : Event
+    + run() / detener()
+    + {abstract} ejecutar()
+  }
+}
+package servicio {
+  class ServicioLaboratorio <<fachada>> {
+    {static} PLAZO = 2
+    + __enter__() / __exit__()
+    + revisar() : tuple[int,int]
+    + conteo_por_estado() / ingresos_por_tipo() / top_estudios()
+  }
+  class "ServicioLaboratorio.Monitor" as Monitor
+}
+package eventos {
+  abstract class Oyente {
+    + {abstract} notificar(e, d)
+  }
+}
+
+Tarifable <|-- Estudio
+Capacidad <|-- Urgente
+Capacidad <|-- Domiciliario
+Estudio <|-- Hematologia
+Estudio <|-- Quimica
+Estudio <|-- Imagen
+Nivel <|-- Basico
+Nivel <|-- Plata
+Nivel <|-- Oro
+Paciente --> "1" Nivel
+Orden --> "1" Paciente
+Linea --> "1" Estudio
+CarteraEstudios o-- "0..*" Estudio
+Estudio ..> Clave
+TareaPeriodica <|-- Monitor
+Monitor --> ServicioLaboratorio : servicio
+ServicioLaboratorio --> CarteraEstudios
+ServicioLaboratorio --> "0..*" Oyente
+Regla ..> Estudio
+note "Faltan: capacidades de cada subtipo,\nrelación transacción–línea y anidamiento\ndel monitor. Complétalos en tu entrega." as N1
+@enduml
