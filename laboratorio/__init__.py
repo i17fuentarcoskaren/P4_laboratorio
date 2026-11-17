@@ -1,0 +1,14 @@
+"""Laboratorio de análisis clínicos — miniproyecto de Tecnologías de Programación (TecNM, IT Orizaba).
+
+Paquetes: modelo, funcional, eventos, concurrencia, persistencia, servicio, app, ui.
+Dependencias permitidas: ui → app → servicio → {modelo, funcional, eventos,
+concurrencia, persistencia}; persistencia → modelo; modelo no depende de nadie.
+"""
+
+PROYECTO = "Laboratorio de análisis clínicos"
+
+
+def info() -> dict[str, str]:
+    """Metadatos del proyecto mostrados por la UI y el README."""
+    # TODO E01: implementar `info`
+    raise NotImplementedError
