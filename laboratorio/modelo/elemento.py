@@ -20,36 +20,59 @@ class Estudio(Tarifable):
 
     def __init__(self, nombre: str, precio_base: float, clave: str | None = None) -> None:
         """Inicializa nombre, precio base y clave (se genera si es ``None``)."""
+        self._nombre = ""
+        self._precio_base = 0.0
+
+        self.nombre = nombre
+        self.precio_base = precio_base
+
+        if clave is not None:
+            if not clave.es_valida(clave):
+                raise ValueError(f"La clave '{clave}' no es válida.")
+            clave.registrar(clave)
+            self._clave =clave
+            else
+                self._clave = clave.siguiente(self.PREFIJO)
         # TODO E04: implementar `Estudio.__init__`
-        raise NotImplementedError
+        #raise NotImplementedError
 
     @property
     def clave(self) -> str:
         """Identidad inmutable (solo lectura)."""
         # TODO E04: implementar `Estudio.clave`
-        raise NotImplementedError
+        #retornar la clave interna
+        return self._clave
+        #raise NotImplementedError
 
     @property
     def nombre(self) -> str:
         """Nombre descriptivo, no vacío."""
         # TODO E04: implementar `Estudio.nombre`
-        raise NotImplementedError
+        return self._nombre
+        #raise NotImplementedError
 
     @nombre.setter
     def nombre(self, valor: str) -> None:
         # TODO E04: implementar `Estudio.nombre`
-        raise NotImplementedError
+        #validar que el nombre no este vacio o compuesto por espacios
+        if not isinstance(valor, str) or not valor.strip():
+            raise ValueError("El nombre no puede estar vacío.")
+        #raise NotImplementedError
 
     @property
     def precio_base(self) -> float:
         """Precio base por día, estrictamente positivo."""
+        return self._precio_base
         # TODO E04: implementar `Estudio.precio_base`
-        raise NotImplementedError
+        #raise NotImplementedError
 
     @precio_base.setter
     def precio_base(self, valor: float) -> None:
-        # TODO E04: implementar `Estudio.precio_base`
-        raise NotImplementedError
+        #validar el precio base sea mayor a 0
+        if not isinstance(valor, (int, float)) or valor <= 0:
+            raise ValueError("El precio base debe ser estrictamente positivo.")
+        self._precio_base = float (valor)
+        #raise NotImplementedError
 
     @property
     def tipo(self) -> str:
@@ -70,13 +93,25 @@ class Estudio(Tarifable):
 
     def _calcular(self, dias: int) -> float:
         """Tarifa del subtipo por ``dias`` (fórmula: §6 del DOCX, por deducir)."""
+        #formula base de calculo: precio_base * dias * factor() * (1 + recargo())
+        subtotal = self.precio_base * dias * self.factor()
+        total_con_recargo = subtotal * (1.0 + self.recargo())
+        return self.redondear(total_con_recargo)
         # TODO E04: implementar `Estudio._calcular`
-        raise NotImplementedError
+        #raise NotImplementedError
 
     def copiar(self) -> "Estudio":
         """Crea un objeto equivalente con clave NUEVA (identidad distinta)."""
         # TODO E05: implementar `Estudio.copiar`
-        raise NotImplementedError
+        #instanciar una copia usando el valor del atributo y una nueva clave generada
+        return self.crear(
+            prefijo=self.PREFIJO,
+            nombre=self.nombre,
+            precio_base=self.precio_base,
+            valor=self.valor_atributo(),
+            clave=None
+        )
+        #raise NotImplementedError
 
     @staticmethod
     def crear(
@@ -88,7 +123,17 @@ class Estudio(Tarifable):
             ValueError: si el prefijo no corresponde a ningún subtipo.
         """
         # TODO E05: implementar `Estudio.crear`
-        raise NotImplementedError
+        #usar coincidencia de patrones (match-case) según el prefijo
+        match prefijo:
+            case "HEM":
+                return Hematologia(nombre, precio_base, valor, clave)
+            case "QUI":
+                return Quimica(nombre, precio_base, valor, clave)
+            case "IMG":
+                return Imagen(nombre, precio_base, valor, clave)
+            case _:
+                raise ValueError(f"Prefijo de estudio desconocido: '{prefijo}'.")
+        #raise NotImplementedError
 
     def __str__(self) -> str:
         return f"{self.clave} {self.nombre} (${self.precio_base:.2f}/día)"
@@ -113,20 +158,25 @@ class Urgente(Capacidad):
 
     def recargo(self) -> float:
         # TODO E05: implementar `Urgente.recargo`
-        raise NotImplementedError
+        #sumar el recargo actual con el siguiente en la cadena MRO
+        return self.RECARGO + super().recargo()
+        #raise NotImplementedError
 
     def etiquetas(self) -> list[str]:
         # TODO E05: implementar `Urgente.etiquetas`
-        raise NotImplementedError
+        #Agregar la etiqueta descriptiva a la lista acumulada
+        return ["urgente"] + super().etiquetas()
+        #raise NotImplementedError
 
 
 class Domiciliario(Capacidad):
     """Capacidad: toma de muestra a domicilio."""
 
-    RECARGO: ClassVar[float]  # TODO E05: valor por deducir de los ejemplos (§6)
+    RECARGO: ClassVar[float] = 0.10 # TODO E05: valor por deducir de los ejemplos (§6)
 
     def recargo(self) -> float:
         # TODO E05: implementar `Domiciliario.recargo`
+
         raise NotImplementedError
 
     def etiquetas(self) -> list[str]:

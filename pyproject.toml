@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Miniproyecto: Laboratorio de análisis clínicos (Tecnologías de Programación, TecNM-ITO)"
 requires-python = ">=3.13"
 # TODO E01: escribe tu nombre y correo institucional
-authors = [{ name = "Tu nombre" }]
+authors = [{ name = "Karen Julie Fuentes Arcos", email = "M26011887@orizaba.tecnm.mx" }]
 dependencies = []
 
 [project.optional-dependencies]
