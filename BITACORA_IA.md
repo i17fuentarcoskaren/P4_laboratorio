@@ -8,7 +8,11 @@ y cómo lo comprobaste. Sin bitácora, todo código se considera no declarado.
 
 | # | Fecha | Grupo | Herramienta | Qué pediste (resumen del prompt) | Qué aceptaste / rechazaste / modificaste y por qué | Evidencia de verificación (prueba, mypy, traza, ejecución) |
 |---|---|---|---|---|---|---|
-| 1 | | | | | | |
+| 1 |13/11/2026| Modelo|ChatGPT |Pedí orientación para iniciar el miniproyecto de Laboratorio de análisis clínicos y saber por dónde comenzar con la estructura del proyecto, las clases y los paquetes. |Acepté: la orientación sobre cómo comenzar y organizar el proyecto, porque me ayudó a entender mejor la estructura. Rechacé/modifiqué: algunas propuestas de la IA porque al mover o cambiar elementos del esqueleto proporcionado podían generarse errores o afectar las dependencias ya establecidas. |Revisé la estructura del proyecto y comprobé mediante la ejecución del código que los cambios realizados no afectaran su funcionamiento. |
+| 2 |13/11/2026 |Modelo | ChatGPT|Pedí ayuda para interpretar las clases y responsabilidades de Estudio, Hematologia, Quimica, Imagen, Paciente y Orden. | Se utilizaron las explicaciones para entender el modelo, pero las decisiones se contrastaron con la especificación del proyecto.|Pruebas de creación de objetos y revisión de relaciones entre clases.
+| 3 | | | | | |
+| 4 | | | | | |
+| 5 | | | | | |
 
 ## 2. Contraejemplos: errores del LLM que detectaste (mínimo 3)
 
