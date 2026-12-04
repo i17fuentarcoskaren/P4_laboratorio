@@ -21,4 +21,4 @@ def info() -> dict[str, str]:
         "institución": "TecNM, IT Orizaba"
     }
     # TODO E01: implementar `info`
-    raise NotImplementedError
+

@@ -15,11 +15,11 @@ Un laboratorio de análisis clínicos procesa estudios de hematología, química
 | Transacción | `Orden` [ORD] con `Orden.Linea` anidada |
 | Catálogo | `CarteraEstudios` |
 | Fachada | `ServicioLaboratorio` (plazo: 2 días) |
-
+[BITACORA_IA.md](../BITACORA_IA.md)
 ## Instrucciones
 ```bash
 python3.13 -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
-pip install -e ".[dev]"            # agrega ,web si usas NiceGUI
+pi[BITACORA_IA.md](../BITACORA_IA.md)p install -e ".[dev]"            # agrega ,web si usas NiceGUI
 pytest                              # 14 pruebas de aceptación (pruebas_modelo.py)
 ruff check . && mypy                # calidad: ambos sin errores
 python -m laboratorio.app datos.db   # crea la base de demostración

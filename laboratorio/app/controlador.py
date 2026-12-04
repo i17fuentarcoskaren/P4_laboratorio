@@ -10,6 +10,9 @@ from ..eventos.oyentes import OyenteCola
 from ..modelo.actor import Nivel, Paciente
 from ..modelo.elemento import Estudio
 from ..servicio.servicio import ServicioLaboratorio
+from contextlib import contextmanager
+from collections.abc import Iterator
+
 
 Fila = dict[str, str]
 
@@ -19,6 +22,7 @@ TIPOS: dict[str, str] = {
     "IMG": "Imagen (cortes)",
 }
 ESTADOS: tuple[str, ...] = ("ABIERTA", "EN_CURSO", "CERRADA", "CANCELADA")
+NIVELES: tuple[str, ...] = ("BASICO", "PLATA", "ORO")
 
 
 class Controlador:
@@ -70,6 +74,35 @@ class Controlador:
         self._s.registrar_paciente(a)
         return a.clave
 
+    def modificar_estudio(self, clave: str, nombre: str, precio: float, valor: int) -> None:
+        self._s.modificar_estudio(clave, nombre, precio, valor)
+
+    def eliminar_estudio(self, clave: str) -> None:
+        self._s.eliminar_estudio(clave)
+
+    def modificar_paciente(self, clave: str, nombre: str, correo: str, nivel: str) -> None:
+        self._s.modificar_paciente(clave, nombre, correo, nivel)
+
+    def eliminar_paciente(self, clave: str) -> None:
+        self._s.eliminar_paciente(clave)
+
+    def eliminar_orden(self, clave_orden: str) -> None:
+        self._s.eliminar_orden(clave_orden)
+
+    def lineas(self, clave_orden: str) -> list[Fila]:
+        """Líneas de una orden, para elegir cuál quitar."""
+        for t in self._s.ordenes():
+            if t.clave == clave_orden:
+                return [
+                    {"posicion": str(i), "estudio": ln.estudio.clave,
+                     "nombre": ln.estudio.nombre, "dias": str(ln.dias)}
+                    for i, ln in enumerate(t.lineas)
+                ]
+        return []
+
+    def quitar_linea(self, clave_orden: str, posicion: int) -> None:
+        self._s.quitar_linea(clave_orden, posicion)
+
     def abrir(self, clave_paciente: str) -> str:
         return self._s.abrir(clave_paciente).clave
 
@@ -83,10 +116,14 @@ class Controlador:
         return self._s.revisar()
 
     def reportes(self) -> dict[str, str]:
+        """Reportes del servicio con texto legible (una línea por elemento)."""
+        conteo = "\n".join(f"{e}: {n}" for e, n in self._s.conteo_por_estado().items())
+        ingresos = "\n".join(f"{t}: {m:.2f}" for t, m in self._s.ingresos_por_tipo().items())
+        top = "\n".join(f"{i}. {k} ({n} uso(s))" for i, (k, n) in enumerate(self._s.top_estudios(), 1))
         return {
-            "Conteo por estado": str(self._s.conteo_por_estado()),
-            "Ingresos por tipo": str(self._s.ingresos_por_tipo()),
-            "Top estudios": str(self._s.top_estudios()),
+            "Conteo por estado": conteo or "Sin órdenes",
+            "Ingresos por tipo": ingresos or "Sin ingresos",
+            "Top estudios": top or "Sin datos",
             "Ticket promedio": f"{self._s.ticket_promedio():.2f}",
         }
 
@@ -133,3 +170,20 @@ def poblar_demo(servicio: ServicioLaboratorio) -> None:
 def reloj_demo() -> date:
     """Reloj de ejemplo desplazado; útil para observar el monitor en la UI."""
     return date.today() + timedelta(days=ServicioLaboratorio.PLAZO + 1)
+
+
+@contextmanager
+def sesion_escritorio() -> Iterator[Controlador]:
+    """Administrar el servicio durante la ejecución de la interfaz."""
+
+    # Abrir la base de datos persistente.
+    with ServicioLaboratorio("datos.db") as servicio:
+
+        # Crear el controlador sin cargar datos de demostración.
+        controlador = Controlador(servicio)
+
+        # Iniciar el monitor cada 5 segundos.
+        servicio.iniciar_monitor(periodo=5.0)
+
+        # Entregar el controlador a la interfaz.
+        yield controlador

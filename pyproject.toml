@@ -9,7 +9,7 @@ dependencies = []
 
 [project.optional-dependencies]
 # TODO E01: conserva sólo la tecnología de UI que elijas (tkinter viene con Python)
-web = ["nicegui>=2.0"]
+desktop = ["customtkinter>=5.2"]
 dev = ["pytest>=8", "mypy>=1.11", "ruff>=0.6"]
 
 [build-system]

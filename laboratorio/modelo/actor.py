@@ -18,9 +18,12 @@ class Nivel(ABC):
     _instancia: ClassVar["Nivel | None"] = None
 
     def __new__(cls) -> "Nivel":
-        """Devuelve siempre la misma instancia por subclase (construccion08.py)."""
+        """Devuelve siempre la misma instancia por subclase."""
         # TODO E06: implementar `Nivel.__new__`
-        raise NotImplementedError
+        # Implementar el patrón Singleton.
+        if cls._instancia is None:
+            cls._instancia = super().__new__(cls)
+        return cls._instancia
 
     @abstractmethod
     def descuento(self) -> float:
@@ -28,9 +31,18 @@ class Nivel(ABC):
 
     @staticmethod
     def desde_nombre(nombre: str) -> "Nivel":
-        """Fábrica: ``"BASICO"``, ``"PLATA"`` u ``"ORO"`` → instancia única."""
+        """Fábrica de niveles BASICO, PLATA y ORO."""
         # TODO E06: implementar `Nivel.desde_nombre`
-        raise NotImplementedError
+        # Mapear el nombre a su instancia correspondiente.
+        match nombre.strip().upper():
+            case "BASICO":
+                return Basico()
+            case "PLATA":
+                return Plata()
+            case "ORO":
+                return Oro()
+            case _:
+                raise ValueError(f"Nivel desconocido: '{nombre}'.")
 
     def __str__(self) -> str:
         return self.NOMBRE
@@ -44,7 +56,8 @@ class Basico(Nivel):
 
     def descuento(self) -> float:
         # TODO E06: implementar `Basico.descuento`
-        raise NotImplementedError
+        # Retornar 0 % de descuento.
+        return 0.0
 
 
 class Plata(Nivel):
@@ -55,7 +68,8 @@ class Plata(Nivel):
 
     def descuento(self) -> float:
         # TODO E06: implementar `Plata.descuento`
-        raise NotImplementedError
+        # Retornar 5 % de descuento.
+        return 0.05
 
 
 class Oro(Nivel):
@@ -66,7 +80,8 @@ class Oro(Nivel):
 
     def descuento(self) -> float:
         # TODO E06: implementar `Oro.descuento`
-        raise NotImplementedError
+        # Retornar 10 % de descuento.
+        return 0.10
 
 
 class Paciente:
@@ -75,57 +90,98 @@ class Paciente:
     PREFIJO: ClassVar[str] = "PAC"
 
     def __init__(
-        self, nombre: str, correo: str, nivel: Nivel | None = None, clave: str | None = None
+            self, nombre: str, correo: str, nivel: Nivel | None = None,
+            clave: str | None = None
     ) -> None:
         """Nivel por omisión: ``Basico()``."""
         # TODO E06: implementar `Paciente.__init__`
-        raise NotImplementedError
+        # Inicializar los atributos privados.
+        self._nombre = ""
+        self._correo = ""
+        self._nivel = Basico()
+
+        # Asignar valores mediante propiedades para aplicar validaciones.
+        self.nombre = nombre
+        self.correo = correo
+
+        # Asignar el nivel si fue proporcionado.
+        if nivel is not None:
+            self.nivel = nivel
+
+        # Validar y registrar la clave proporcionada.
+        if clave is not None:
+            if not Clave.es_valida(clave):
+                raise ValueError(f"La clave '{clave}' no es válida.")
+            Clave.registrar(clave)
+            self._clave = clave
+        else:
+            # Generar automáticamente la clave del paciente.
+            self._clave = Clave.siguiente(self.PREFIJO)
 
     @classmethod
     def desde_texto(cls, texto: str) -> "Paciente":
-        """Constructor alternativo: ``"Nombre;correo;NIVEL"``."""
+        """Constructor alternativo: ``Nombre;correo;NIVEL``."""
         # TODO E06: implementar `Paciente.desde_texto`
-        raise NotImplementedError
+        # Separar el texto por punto y coma.
+        partes = [p.strip() for p in texto.split(";")]
+        if len(partes) != 3:
+            raise ValueError("El formato de texto debe ser 'Nombre;correo;NIVEL'.")
+        nombre, correo, nombre_nivel = partes
+        # Obtener la instancia correspondiente al nivel.
+        nivel_obj = Nivel.desde_nombre(nombre_nivel)
+        return cls(nombre=nombre, correo=correo, nivel=nivel_obj)
 
     @property
     def clave(self) -> str:
         # TODO E06: implementar `Paciente.clave`
-        raise NotImplementedError
+        # Retornar la clave de solo lectura.
+        return self._clave
 
     @property
     def nombre(self) -> str:
         # TODO E06: implementar `Paciente.nombre`
-        raise NotImplementedError
+        return self._nombre
 
     @nombre.setter
     def nombre(self, valor: str) -> None:
         # TODO E06: implementar `Paciente.nombre`
-        raise NotImplementedError
+        # Validar que el nombre no esté vacío.
+        if not isinstance(valor, str) or not valor.strip():
+            raise ValueError("El nombre del paciente no puede estar vacío.")
+        self._nombre = valor.strip()
 
     @property
     def correo(self) -> str:
         # TODO E06: implementar `Paciente.correo`
-        raise NotImplementedError
+        return self._correo
 
     @correo.setter
     def correo(self, valor: str) -> None:
         # TODO E06: implementar `Paciente.correo`
-        raise NotImplementedError
+        # Validar que el correo contenga @.
+        if not isinstance(valor, str) or "@" not in valor.strip():
+            raise ValueError("El correo electrónico no es válido.")
+        # Eliminar espacios y convertir a minúsculas.
+        self._correo = valor.strip().lower()
 
     @property
     def nivel(self) -> Nivel:
         # TODO E06: implementar `Paciente.nivel`
-        raise NotImplementedError
+        return self._nivel
 
     @nivel.setter
     def nivel(self, valor: Nivel) -> None:
         # TODO E06: implementar `Paciente.nivel`
-        raise NotImplementedError
+        # Validar que el valor sea una instancia de Nivel.
+        if not isinstance(valor, Nivel):
+            raise TypeError("El nivel debe ser una instancia de la clase Nivel.")
+        self._nivel = valor
 
     def descuento(self) -> float:
         """Delegación en el nivel (polimorfismo)."""
         # TODO E06: implementar `Paciente.descuento`
-        raise NotImplementedError
+        # Delegar el cálculo al nivel asociado.
+        return self.nivel.descuento()
 
     def __str__(self) -> str:
         return f"{self.clave} {self.nombre} [{self.nivel}]"
