@@ -1,0 +1,27 @@
+@startuml paquetes
+skinparam dpi 150
+skinparam shadowing false
+title Laboratorio de análisis clínicos — dependencias reales
+package laboratorio {
+  package app
+  package concurrencia
+  package eventos
+  package funcional
+  package modelo
+  package persistencia
+  package servicio
+  package ui
+}
+app ..> eventos
+app ..> modelo
+app ..> servicio
+funcional ..> modelo
+persistencia ..> modelo
+servicio ..> concurrencia
+servicio ..> eventos
+servicio ..> modelo
+servicio ..> persistencia
+ui ..> app
+note right of ui : Importa app.controlador; sin SQL
+note bottom of persistencia : sqlite3 y pickle
+@enduml

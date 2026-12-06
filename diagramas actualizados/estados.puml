@@ -1,0 +1,14 @@
+@startuml estados
+skinparam shadowing false
+title Laboratorio de análisis clínicos — ciclo de vida de Orden
+[*] --> ABIERTA : abrir()
+ABIERTA --> EN_CURSO : cambiar_estado(EN_CURSO) [lineas >= 1]
+ABIERTA --> CANCELADA : cambiar_estado(CANCELADA)
+ABIERTA --> CANCELADA : revisar() [sin lineas y antiguedad >= 1 dia] / emitir CANCELACION
+EN_CURSO --> CERRADA : cambiar_estado(CERRADA)
+EN_CURSO --> CANCELADA : cambiar_estado(CANCELADA)
+EN_CURSO : revisar() [antiguedad > 2 dias y no alertada] / alertada = True; guardar; emitir ALERTA
+ABIERTA --> [*] : eliminar_orden()
+CANCELADA --> [*] : eliminar_orden()
+note bottom of CERRADA : La alerta no cambia el estado.\nCERRADA no admite cambios de estado ni eliminación.\nLas transiciones inválidas generan ValueError.
+@enduml

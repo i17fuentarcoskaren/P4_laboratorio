@@ -1,0 +1,407 @@
+@startuml clases
+skinparam dpi 150
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+hide empty members
+title Laboratorio de análisis clínicos — clases actualizadas
+package app {
+class "Controlador" as Controlador {
+  - _s : ServicioLaboratorio
+  + eventos : OyenteCola
+  + __init__(servicio : ServicioLaboratorio) : None
+  + estudios() : list[Fila]
+  + pacientes() : list[Fila]
+  + ordenes() : list[Fila]
+  + alta_estudio(tipo : str, nombre : str, precio : float, valor : int) : str
+  + alta_paciente(nombre : str, correo : str, nivel : str) : str
+  + modificar_estudio(clave : str, nombre : str, precio : float, valor : int) : None
+  + eliminar_estudio(clave : str) : None
+  + modificar_paciente(clave : str, nombre : str, correo : str, nivel : str) : None
+  + eliminar_paciente(clave : str) : None
+  + eliminar_orden(clave_orden : str) : None
+  + lineas(clave_orden : str) : list[Fila]
+  + quitar_linea(clave_orden : str, posicion : int) : None
+  + abrir(clave_paciente : str) : str
+  + agregar(clave_orden : str, clave_estudio : str, dias : int) : None
+  + cambiar(clave_orden : str, estado : str) : None
+  + revisar() : tuple[int, int]
+  + reportes() : dict[str, str]
+  + pendientes() : list[str]
+}
+}
+package concurrencia {
+abstract class "TareaPeriodica" as TareaPeriodica {
+  - _periodo : float
+  - _detener_evento : threading.Event
+  + ejecuciones : int
+  + __init__(periodo : float, nombre : str) : None
+  + run() : None
+  + detener(espera : float) : None
+  {abstract} + ejecutar() : None
+}
+}
+package eventos {
+abstract class "Oyente" as Oyente {
+  {abstract} + notificar(evento : str, detalle : str) : None
+}
+class "OyenteMemoria" as OyenteMemoria {
+  + eventos : list[tuple[str, str]]
+  + __init__() : None
+  + notificar(evento : str, detalle : str) : None
+}
+class "OyenteCola" as OyenteCola {
+  + cola : queue.Queue[tuple[str, str]]
+  + __init__() : None
+  + notificar(evento : str, detalle : str) : None
+  + pendientes() : list[tuple[str, str]]
+}
+}
+package funcional {
+class "Regla" as Regla {
+  - _predicado : Predicado
+  + nombre : str
+  + __init__(predicado : Predicado, nombre : str) : None
+  + __call__(estudio : Estudio) : bool
+  + y(otra : 'Regla') : 'Regla'
+  + o(otra : 'Regla') : 'Regla'
+  + negar() : 'Regla'
+  + __str__() : str
+}
+}
+package modelo {
+abstract class "Nivel" as Nivel {
+  {static} + NOMBRE : str = ''
+  {static} - _instancia : 'Nivel | None' = None
+  + __new__() : 'Nivel'
+  {abstract} + descuento() : float
+  {static} + desde_nombre(nombre : str) : 'Nivel'
+}
+class "Basico" as Basico {
+  + descuento() : float
+}
+class "Plata" as Plata {
+  + descuento() : float
+}
+class "Oro" as Oro {
+  + descuento() : float
+}
+class "Paciente" as Paciente {
+  {static} + PREFIJO : str = 'PAC'
+  - _nombre : str
+  - _correo : str
+  - _nivel : Nivel
+  - _clave : str | None
+  + __init__(nombre : str, correo : str, nivel : Nivel | None, clave : str | None) : None
+  {static} + desde_texto(texto : str) : 'Paciente'
+  + clave : str <<property>>
+  + nombre : str <<property>>
+  + correo : str <<property>>
+  + nivel : Nivel <<property>>
+  + descuento() : float
+}
+class "CarteraEstudios" as CarteraEstudios {
+  - _estudios : dict[str, Estudio]
+  + __init__(*estudios) : None
+  + agregar(*estudios) : int
+  + obtener(clave : str) : Estudio
+  + quitar(clave : str) : Estudio
+  + todos() : tuple[Estudio, ...]
+  + buscar(**criterios) : list[Estudio]
+  + ordenados(por : str, descendente : bool) : list[Estudio]
+  + resumen_por_tipo() : dict[str, int]
+  + __len__() : int
+}
+class "Clave" as Clave {
+  {static} - _contadores : dict[str, int] = {}
+  {static} - _candado : threading.Lock = threading.Lock()
+  {static} + es_valida(texto : str) : bool
+  {static} + siguiente(prefijo : str) : str
+  {static} + registrar(clave : str) : None
+  {static} + reiniciar() : None
+}
+abstract class "Tarifable" as Tarifable {
+  {static} + MONEDA : str = 'MXN'
+  {static} + IVA : float = 0.16
+  + cotizar(dias : int) : float
+  + cotizar_con_iva(dias : int) : float
+  {abstract} - _calcular(dias : int) : float
+  {static} + redondear(valor : float) : float
+  {static} + moneda() : str
+}
+abstract class "Estudio" as Estudio {
+  {static} + PREFIJO : str = ''
+  - _nombre : str
+  - _precio_base : float
+  - _clave : str | None
+  + __init__(nombre : str, precio_base : float, clave : str | None) : None
+  + clave : str <<property>>
+  + nombre : str <<property>>
+  + precio_base : float <<property>>
+  + tipo : str <<property>>
+  + recargo() : float
+  {abstract} + factor() : float
+  {abstract} + valor_atributo() : int
+  - _calcular(dias : int) : float
+  + copiar() : 'Estudio'
+  {static} + crear(prefijo : str, nombre : str, precio_base : float, valor : int, clave : str | None) : 'Estudio'
+}
+class "Capacidad" as Capacidad {
+  + recargo() : float
+  + etiquetas() : list[str]
+}
+class "Urgente" as Urgente {
+  {static} + RECARGO : float = 0.25
+  + recargo() : float
+  + etiquetas() : list[str]
+}
+class "Domiciliario" as Domiciliario {
+  {static} + RECARGO : float = 0.1
+  + recargo() : float
+  + etiquetas() : list[str]
+}
+class "Hematologia" as Hematologia {
+  {static} + PREFIJO : str = 'HEM'
+  {static} + MINIMO : int = 5
+  {static} + MAXIMO : int = 40
+  {static} + ESCALA : float = 0.025
+  - _parametros : int
+  + __init__(nombre : str, precio_base : float, parametros : int, clave : str | None) : None
+  + parametros : int <<property>>
+  + factor() : float
+  + valor_atributo() : int
+}
+class "Quimica" as Quimica {
+  {static} + PREFIJO : str = 'QUI'
+  {static} + MINIMO : int = 1
+  {static} + MAXIMO : int = 30
+  {static} + ESCALA : float = 1 / 30
+  - _analitos : int
+  + __init__(nombre : str, precio_base : float, analitos : int, clave : str | None) : None
+  + analitos : int <<property>>
+  + factor() : float
+  + valor_atributo() : int
+}
+class "Imagen" as Imagen {
+  {static} + PREFIJO : str = 'IMG'
+  {static} + MINIMO : int = 1
+  {static} + MAXIMO : int = 200
+  {static} + ESCALA : float = 0.005
+  - _cortes : int
+  + __init__(nombre : str, precio_base : float, cortes : int, clave : str | None) : None
+  + cortes : int <<property>>
+  + factor() : float
+  + valor_atributo() : int
+  + recargo() : float
+}
+class "Orden.Linea" as Orden_Linea {
+  - _contenedora : 'Orden'
+  - _estudio : Estudio
+  - _dias : int
+  + __init__(contenedora : 'Orden', estudio : Estudio, dias : int) : None
+  + contenedora : 'Orden' <<property>>
+  + estudio : Estudio <<property>>
+  + dias : int <<property>>
+  + importe() : float
+}
+class "Orden" as Orden {
+  {static} + PREFIJO : str = 'ORD'
+  {static} + ABIERTA : str = 'ABIERTA'
+  {static} + EN_CURSO : str = 'EN_CURSO'
+  {static} + CERRADA : str = 'CERRADA'
+  {static} + CANCELADA : str = 'CANCELADA'
+  {static} + TRANSICIONES : dict[str, tuple[str, ...]]
+  - _candado : threading.Lock
+  - _paciente : Paciente
+  - _fecha : date
+  - _estado : str
+  - _lineas : list[Orden.Linea]
+  + alertada : bool
+  - _clave : str | None
+  + __init__(paciente : Paciente, fecha : date, clave : str | None, estado : str, alertada : bool) : None
+  + clave : str <<property>>
+  + paciente : Paciente <<property>>
+  + fecha : date <<property>>
+  + estado : str <<property>>
+  + lineas : tuple['Orden.Linea', ...] <<property>>
+  + agregar(estudio : Estudio, dias : int) : 'Orden.Linea'
+  - _restaurar_linea(estudio : Estudio, dias : int) : None
+  + cambiar_estado(nuevo : str) : None
+  + antiguedad(hoy : date) : int
+  + subtotal() : float
+  + descuento() : float
+  + total() : float
+  + __getstate__() : dict[str, object]
+  + __setstate__(estado : dict[str, object]) : None
+}
+}
+package persistencia {
+abstract class "Repositorio<T>" as Repositorio {
+  - _con : sqlite3.Connection
+  + __init__(con : sqlite3.Connection) : None
+  {abstract} + guardar(objeto : T) : None
+  {abstract} + obtener(clave : str) : T | None
+  {abstract} + todos() : list[T]
+  {abstract} - _mapear(fila : sqlite3.Row) : T
+}
+class "RepositorioEstudio" as RepositorioEstudio {
+  {static} - _parametros(e : Estudio) : tuple[str, str, str, float, int]
+  + guardar(objeto : Estudio) : None
+  + guardar_varios(objetos : list[Estudio]) : None
+  + eliminar(clave : str) : None
+  + obtener(clave : str) : Estudio | None
+  + todos() : list[Estudio]
+  - _mapear(fila : sqlite3.Row) : Estudio
+}
+class "RepositorioPaciente" as RepositorioPaciente {
+  + guardar(objeto : Paciente) : None
+  + eliminar(clave : str) : None
+  + obtener(clave : str) : Paciente | None
+  + todos() : list[Paciente]
+  - _mapear(fila : sqlite3.Row) : Paciente
+}
+class "RepositorioOrden" as RepositorioOrden {
+  - _repo_estudios : RepositorioEstudio
+  - _repo_pacientes : RepositorioPaciente
+  + __init__(con : sqlite3.Connection, repo_estudios : RepositorioEstudio, repo_pacientes : RepositorioPaciente) : None
+  + guardar(objeto : Orden) : None
+  + eliminar(clave : str) : None
+  + obtener(clave : str) : Orden | None
+  + todos() : list[Orden]
+  - _mapear(fila : sqlite3.Row) : Orden
+}
+}
+package servicio {
+class "ServicioLaboratorio.Monitor" as ServicioLaboratorio_Monitor {
+  - _servicio : 'ServicioLaboratorio'
+  + __init__(servicio : 'ServicioLaboratorio', periodo : float) : None
+  + ejecutar() : None
+}
+class "ServicioLaboratorio" as ServicioLaboratorio {
+  {static} + PLAZO : int = 2
+  - _ruta_bd : str
+  - _reloj : Callable[[], date]
+  - _oyentes : list[Oyente]
+  - _candado : threading.Lock
+  - _candado_bd : threading.RLock
+  - _monitor : ServicioLaboratorio.Monitor | None
+  + catalogo : CarteraEstudios
+  - _conn : sqlite3.Connection
+  - _repo_estudios : RepositorioEstudio
+  - _repo_pacientes : RepositorioPaciente
+  - _repo_ordenes : RepositorioOrden
+  + __init__(ruta_bd : str, reloj : Callable[[], date]) : None
+  + __enter__() : 'ServicioLaboratorio'
+  + __exit__(tipo : type[BaseException] | None, valor : BaseException | None, traza : TracebackType | None) : None
+  + suscribir(oyente : Oyente) : None
+  - _emitir(evento : str, detalle : str) : None
+  + registrar_estudio(estudio : Estudio) : None
+  + registrar_paciente(paciente : Paciente) : None
+  + pacientes() : list[Paciente]
+  + abrir(clave_paciente : str) : Orden
+  + agregar_linea(clave_orden : str, clave_estudio : str, dias : int) : Orden
+  + cambiar_estado(clave_orden : str, nuevo : str) : Orden
+  + ordenes(estado : str | None) : list[Orden]
+  - _requerir(clave : str) : Orden
+  + eliminar_paciente(clave : str) : None
+  + eliminar_estudio(clave : str) : None
+  + eliminar_orden(clave : str) : None
+  + modificar_paciente(clave : str, nombre : str, correo : str, nivel : str) : None
+  + modificar_estudio(clave : str, nombre : str, precio : float, valor : int) : None
+  + quitar_linea(clave_orden : str, posicion : int) : None
+  + revisar() : tuple[int, int]
+  + iniciar_monitor(periodo : float) : None
+  + detener_monitor() : None
+  + monitor : 'ServicioLaboratorio.Monitor | None' <<property>>
+  + respaldar(ruta : str | Path) : int
+  + conteo_por_estado() : dict[str, int]
+  + ingresos_por_tipo() : dict[str, float]
+  + top_estudios(n : int) : list[tuple[str, int]]
+  + ticket_promedio() : float
+}
+}
+package ui {
+class "VentanaPrincipal" as VentanaPrincipal {
+  + controlador : Controlador
+  + pantalla : str
+  + menu : ctk.CTkFrame
+  + contenido : ctk.CTkFrame
+  + botones : dict[str, ctk.CTkButton]
+  + historial : list[str]
+  + caja_eventos : ctk.CTkTextbox
+  - _sondeo : str
+  - _al_evento : Callable[[], None] | None
+  + __init__(controlador : Controlador) : None
+  + mostrar_pantalla(nombre : str) : None
+  - _llenar_tabla(tabla : ctk.CTkScrollableFrame, titulos : tuple[str, ...], filas : list[tuple[str, ...]], pesos : tuple[int, ...], acciones : tuple[tuple[str, Callable[[tuple[str, ...]], None], str], ...]) : None
+  - _confirmar(texto : str, al_confirmar : Callable[[], None]) : None
+  {static} - _texto_error(error : Exception) : str
+  {static} - _avisar(etiqueta : ctk.CTkLabel, texto : str, correcto : bool) : None
+  {static} - _opciones(filas : list[dict[str, str]], *campos) : list[str]
+  {static} - _clave_de(menu : ctk.CTkOptionMenu) : str | None
+  + mostrar_inicio() : None
+  + mostrar_estudios() : None
+  + mostrar_pacientes() : None
+  + mostrar_ordenes() : None
+  + mostrar_reportes() : None
+  + mostrar_monitor() : None
+  + mostrar_eventos() : None
+  + actualizar_eventos() : None
+  + sondear() : None
+  + cerrar() : None
+}
+}
+Oyente <|-- OyenteMemoria
+Oyente <|-- OyenteCola
+Nivel <|-- Basico
+Nivel <|-- Plata
+Nivel <|-- Oro
+Tarifable <|-- Estudio
+Capacidad <|-- Urgente
+Capacidad <|-- Domiciliario
+Urgente <|-- Hematologia
+Estudio <|-- Hematologia
+Domiciliario <|-- Quimica
+Estudio <|-- Quimica
+Urgente <|-- Imagen
+Domiciliario <|-- Imagen
+Estudio <|-- Imagen
+Repositorio <|-- RepositorioEstudio
+Repositorio <|-- RepositorioPaciente
+Repositorio <|-- RepositorioOrden
+TareaPeriodica <|-- ServicioLaboratorio_Monitor
+Orden *-- "0..*" Orden_Linea
+Orden_Linea --> "1" Estudio
+Orden --> "1" Paciente
+Paciente --> "1" Nivel
+CarteraEstudios o-- "0..*" Estudio
+ServicioLaboratorio *-- "0..1" ServicioLaboratorio_Monitor
+ServicioLaboratorio *-- "1" CarteraEstudios
+ServicioLaboratorio --> "0..*" Oyente
+ServicioLaboratorio --> RepositorioEstudio
+ServicioLaboratorio --> RepositorioPaciente
+ServicioLaboratorio --> RepositorioOrden
+RepositorioOrden --> RepositorioEstudio
+RepositorioOrden --> RepositorioPaciente
+RepositorioEstudio ..> Estudio
+RepositorioPaciente ..> Paciente
+RepositorioOrden ..> Orden
+Regla ..> Estudio
+Controlador --> "1" ServicioLaboratorio
+Controlador --> "1" OyenteCola
+Controlador ..> Estudio
+Controlador ..> Paciente
+Controlador ..> Nivel
+ServicioLaboratorio ..> Orden
+ServicioLaboratorio ..> Paciente
+ServicioLaboratorio ..> Estudio
+VentanaPrincipal --> "1" Controlador
+Estudio ..> Clave
+Paciente ..> Clave
+Orden ..> Clave
+note right of Imagen : MRO cooperativo: 25% + 10%
+class "threading.Thread" as Thread <<externa>>
+class "customtkinter.CTk" as CTk <<externa>>
+Thread <|-- TareaPeriodica
+CTk <|-- VentanaPrincipal
+note right of CarteraEstudios : resumen_por_tipo() define la clase local Acumulador\n(cuentas: dict[str, int]; sumar(tipo: str))
+@enduml
