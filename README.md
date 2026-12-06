@@ -36,7 +36,7 @@ pacientes, gestión de órdenes, reportes y monitor de alertas.
 
 
 ## Justificación de la tecnología de UI
-<Para el desarrollo de la interfaz se eligió CustomTkinter, ya que te permite crear aplicaciones de escritorio en Python mediante componentes gráficos.
+Para el desarrollo de la interfaz se eligió CustomTkinter, ya que te permite crear aplicaciones de escritorio en Python mediante componentes gráficos.
 La aplicación se organizó en seis módulos: Inicio, Estudios, Pacientes, O´rdenes, Reportes y Monitor, facilitando la navegación y administración de la misma.
 La interfaz se comunica cn el sistema mediante app.controlador, respetando la separación de responsabilidades y evitando ejcutar consultas SQL directamente desde la capa gráfica
 
@@ -45,7 +45,7 @@ Para comunicar los eventos generados por hilos del monitor se utiliza OyenteCola
 
 ## Decisiones de diseño
 
-<1. **Clase anidada `Orden.Linea` (composición).** Decidí mantener la clase `Linea` dentro de `Orden` porque representa una parte de la transacción y no tiene sentido que exista de manera independiente. Cad línea contiene un estudio, los días de procesamiento y una referencia a la orden a la que pertenece.
+1. **Clase anidada `Orden.Linea` (composición).** Decidí mantener la clase `Linea` dentro de `Orden` porque representa una parte de la transacción y no tiene sentido que exista de manera independiente. Cad línea contiene un estudio, los días de procesamiento y una referencia a la orden a la que pertenece.
 
 2. **Resolución de la colisión del método `recarDecisiones deducidas (pensamiento crítico)
 
@@ -72,8 +72,11 @@ Las constantes y reglas del dominio se contrastaron con los ejemplos proporciona
 12. **Encapsulamiento y validación de atributos.** Utilicé propiedades y métodos de validación para controlar los valores de los atributos, como el nombre, el precio base, el correo electrónico y los días de procesamiento. Esto permite proteger el estado interno de los objetos y evitar el registro de información inválida.>
 
 ## Decisiones deducidas (pensamiento crítico)
+
 Para determinar las constantes y reglas del dominio se analizaron los ejemplos proporcionados en la especificación del proyecto. Se contrastaron las posibles fórmulas mediante cálculos matemáticos y se utilizaron las pruebas de aceptación para comprobar los resultados.
-[Deducciones.pdf](../../../../../../Downloads/Deducciones.pdf)
+
+**Documento:** [Consultar documento de deducciones](./Deducciones.pdf)
+
 
 ## Capturas
 ### Módulo de estudios
