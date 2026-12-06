@@ -27,7 +27,13 @@ python -m laboratorio.ui.<tu_ui>     # ejecuta tu interfaz
 ```
 
 ## Video de demostración (OBLIGATORIO)
-Enlace: **<pega aquí el enlace al video de máximo 5 minutos>**
+
+En el siguiente video se presenta el funcionamiento del sistema
+Laboratorio de análisis clínicos, mostrando el registro de estudios,
+pacientes, gestión de órdenes, reportes y monitor de alertas.
+
+**Enlace:** [Ver video de demostración](https://drive.google.com/drive/folders/1BFzftDAEgRmatYc9UfmlaytnM2IOts9I?usp=sharing)
+
 
 ## Justificación de la tecnología de UI
 <Para el desarrollo de la interfaz se eligió CustomTkinter, ya que te permite crear aplicaciones de escritorio en Python mediante componentes gráficos.
